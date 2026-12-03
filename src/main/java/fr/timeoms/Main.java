@@ -23,11 +23,9 @@ public class Main {
         scanner.close();
 
         IWindow window = factory.createWindow();
-
         window.closeWindow();
 
         IButton button = factory.createButton();
-
         button.click();
     }
 }

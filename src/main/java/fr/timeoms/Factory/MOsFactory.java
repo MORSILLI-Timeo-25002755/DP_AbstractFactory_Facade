@@ -10,6 +10,7 @@ public class MOsFactory implements IOsFactory{
     public IWindow createWindow() {
         return new MWindow();
     }
+
     @Override
     public IButton createButton() {
         return new MButton();
