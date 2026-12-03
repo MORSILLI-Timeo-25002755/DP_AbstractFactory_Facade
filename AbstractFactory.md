@@ -16,3 +16,4 @@
 - Différente piste de solution: Utiliser des interfaces
 - Réapprendre: Interface, Class, Polymorphisme, redéfinissions (@Override).
 - Informations recueillie: Créer le Design Pattern
+
