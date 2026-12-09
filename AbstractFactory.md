@@ -160,3 +160,15 @@ Ce qu'on a dû revoir après la séance (TD5, § 4.1, étape 5) :
 ### Mise en forme du wiki
 * [Markdown Guide — Basic Syntax](https://www.markdownguide.org/basic-syntax/) : la syntaxe Markdown de base qu'on a utilisée pour écrire ce wiki
 * [Mermaid — Class diagrams](https://mermaid.js.org/syntax/classDiagram.html) : pour le schéma UML de la partie 3
+
+---
+
+## Utilisation de l'IA
+
+On a utilisé l'IA pour ce wiki, voici comment on s'y est pris :
+
+1. **Première synthèse par IA** : à partir des notes qu'on avait prises pendant la séance aller, on a fait rédiger une première version du wiki entièrement par une IA (Google Antigravity, avec le modèle Gemini Neon). On lui a aussi demandé une partie Sources pour compléter ce qui manquait dans nos notes.
+2. **Reprise à la main** : on a ensuite repris cette synthèse. On a lu les documents proposés par l'IA (Refactoring.Guru, Wikipédia, les tutoriels Oracle) pour vérifier ce qu'elle avait écrit et surtout le comprendre.
+3. **Simplification** : on a réécrit avec nos mots ce qui était trop compliqué, enlevé le code générique pour parler de notre propre exemple, et complété les parties qui manquaient (famille d'objets, cas d'utilisation, avantages et inconvénients).
+
+On peut voir ces étapes dans l'historique Git du projet.
