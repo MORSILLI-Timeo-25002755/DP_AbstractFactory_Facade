@@ -13,7 +13,7 @@ Sans modèle de conception adapté, le programme teste cette condition partout o
 2. **Risque d'incohérence :** on peut mélanger par erreur des éléments qui ne correspondent pas à la même condition.
 3. **Rigidité :** ajouter un nouveau cas oblige à parcourir et modifier de nombreuses classes existantes.
 
-La **Fabrique abstraite** résout ce problème en testant la condition **une seule fois** pour sélectionner la fabrique adaptée, qui se charge ensuite de fournir tout l'ensemble des méthodes et objets cohérents entre eux.
+La **Fabrique abstraite** règle ça : on teste la condition **une seule fois** pour choisir la bonne fabrique, et c'est ensuite elle qui crée tous les objets dont on a besoin, en étant sûr qu'ils vont ensemble.
 
 ---
 
@@ -28,6 +28,13 @@ Le fonctionnement de ce modèle s'appuie sur deux mécanismes centraux de la Pro
 Supposons qu'une application affiche des composants graphiques selon une condition initiale (`theme = "Sombre"` ou `theme = "Clair"`) :
 1. Au lancement, une seule condition instancie soit `FabriqueSombre`, soit `FabriqueClaire` (qui implémentent toutes deux l'interface `FabriqueTheme`).
 2. Le reste de l'application appelle uniquement `fabrique.creerBouton()` et `fabrique.creerMenu()`, sans jamais avoir à re-tester le thème actif.
+
+### La notion de « famille d'objets »
+Une fabrique abstraite ne crée pas un seul objet mais tout un groupe d'objets qui vont ensemble : c'est ce qu'on appelle une famille. Avec le thème du dessus, la famille « Sombre » c'est un bouton sombre et un menu sombre, la famille « Claire » un bouton clair et un menu clair.
+
+Les objets d'une même famille sont faits pour fonctionner ensemble. Si tout passe par la même fabrique, on ne peut pas se retrouver avec un bouton clair dans un menu sombre. C'est pour ça que l'interface de la fabrique déclare plusieurs méthodes de création et pas une seule : chaque fabrique concrète doit fournir **toute** la famille.
+
+Refactoring.Guru prend l'exemple d'un magasin de meubles (chaise, canapé, table basse) en style Moderne, Victorien ou Art déco. Le client veut une chaise et un canapé du même style, pas un mélange des deux.
 
 ---
 
@@ -85,36 +92,56 @@ On a donc 3 familles et 2 produits par famille, ce qui couvre ce que demande le 
 
 ---
 
-## 5. Synthèse de la Séance Aller (Groupe)
+## 5. Quand utiliser la Fabrique abstraite ?
 
-| Point d'analyse (TD5, § 4.1) | Bilan du groupe |
-| :--- | :--- |
-| **Connaissances mobilisées** | POO, UML, architecture et structure d'application, classes, interfaces, implémentation. |
-| **Niveau estimé du groupe** | Bon (*Good*). |
-| **Hypothèse simplificatrice** | Le fonctionnement repose sur le **polymorphisme**. |
-| **Piste de solution retenue** | Structurer la création via des **interfaces**. |
+En lisant les sources, on a retenu ces cas :
 
----
+- Quand le programme doit marcher avec plusieurs variantes d'un même ensemble d'objets, sans que le reste du code dépende de la variante choisie. L'exemple classique, c'est une appli qui tourne sur Windows, Mac et Linux, ou qui a un thème clair et un thème sombre.
+- Quand on sait qu'on va sûrement ajouter d'autres variantes plus tard (un 4e OS, un nouveau thème...).
+- Quand on veut être sûr que les objets créés vont bien ensemble, sans mélange entre familles.
+- Quand une classe se retrouve avec plein de méthodes de création qui n'ont pas grand-chose à voir avec son vrai rôle. On peut alors sortir ces créations dans une fabrique à part.
 
-## 6. TODO — Choses à étudier et à ajouter par le groupe
+Wikipédia donne aussi l'exemple d'un `DocumentCreator` qui crée des lettres et des CV, avec une version *fancy* et une version *modern* : tous les documents créés ont le même style.
 
-### Notions techniques à (ré)apprendre
-- [ ] **Classes et Interfaces :** bien maîtriser la différence entre contrat abstrait (`interface`) et classe d'implémentation (`implements`).
-- [ ] **Redéfinition (`@Override`) :** revoir les règles de signature et les vérifications faites par le compilateur Java.
-- [ ] **Polymorphisme :** comprendre comment l'appel sur une interface déclenche dynamiquement la méthode de l'objet concret à l'exécution.
-- [ ] **Diagrammes de classes UML :** vérifier les flèches d'implémentation (`<|..`), d'association (`-->`) et d'instanciation/dépendance (`..>`).
-
-### Contenu à rédiger vous-mêmes pour finaliser le Wiki (TD5, § 1.1, 2.1 & 2.2)
-- [ ] **Développer la notion de « famille d'objets » :** expliquer pourquoi une fabrique abstraite regroupe *plusieurs* créations liées (`creerElementA()`, `creerElementB()`, etc.) qui doivent rester compatibles entre elles.
-- [ ] **Concevoir votre propre exemple Java complet :** choisir un thème parlant (ex. : meubles *Moderne/Victorien*, interface *Windows/Mac*, monde de jeu *Feu/Glace*) avec au moins **2 familles** et **2 produits par famille**, puis adapter le schéma UML.
-- [ ] **Identifier les cas d'utilisation :** lister quand choisir *Abstract Factory* dans un projet réel.
-- [ ] **Analyser les avantages et inconvénients :** tester dans votre code l'ajout d'une 3e famille (facile) vs l'ajout d'un 3e produit dans `AbstractFactory` (impact sur toutes les fabriques).
-- [ ] **Citer vos sources finales** dans la section 7 ci-dessous (obligatoire selon le TD5 § 2.1).
-- [ ] **Préparer la présentation orale (10 min max)** accessible à toute la classe.
+### Liens avec d'autres patterns
+- **Singleton** : on n'a besoin que d'une seule fabrique par famille, donc elle est souvent codée en Singleton.
+- **Fabrique (*Factory Method*)** : chaque méthode `createXxx()` d'une fabrique abstraite est en fait une méthode de fabrique.
+- **Façade** (notre 2e pattern) : une fabrique abstraite peut remplacer une façade quand on veut seulement cacher au client la façon dont les objets d'un sous-système sont créés.
 
 ---
 
-## 7. Sources et liens utiles pour vos recherches
+## 6. Avantages et inconvénients
+
+### Avantages
+- **Cohérence** : tout ce qui sort d'une même fabrique appartient à la même famille, donc pas de mélange possible.
+- **Le client ne connaît que des interfaces** : `Main` ne sait pas s'il manipule un `WButton` ou un `LButton`. On peut changer de famille sans toucher au reste du code.
+- **Toute la création est au même endroit** (principe de responsabilité unique) : si on doit changer la façon de créer un bouton Mac, on sait où aller.
+- **Ajouter une famille est facile** (principe ouvert/fermé) : pour ajouter Android par exemple, on crée `AOsFactory`, `AWindow` et `AButton`, puis on rajoute un cas dans le `switch`. Les classes qui existent déjà ne bougent pas.
+
+### Inconvénients
+- **Beaucoup de classes** : avec 3 familles et 2 produits, on a déjà 12 fichiers rien que pour le pattern (4 interfaces et 8 classes). Pour un petit besoin, c'est lourd.
+- **Ajouter un produit est pénible** : si on veut une case à cocher `ICheckbox`, il faut ajouter `createCheckbox()` dans `IOsFactory`, donc modifier les 3 fabriques concrètes, en plus de créer les 3 cases à cocher. Toutes les familles doivent suivre.
+
+En gros : ajouter une famille c'est simple, ajouter un produit c'est là que ça coince.
+
+---
+
+## 7. Synthèse de la Séance Aller (Groupe)
+
+- **Connaissances mobilisées** : POO, UML, architecture et structure d'application, classes, interfaces, implémentation.
+- **Niveau estimé du groupe** : Bon (*Good*).
+- **Hypothèse simplificatrice** : le fonctionnement repose sur le **polymorphisme**.
+- **Piste de solution retenue** : structurer la création via des **interfaces**.
+
+Ce qu'on a dû revoir après la séance (TD5, § 4.1, étape 5) :
+- la différence entre une `interface` et une classe qui l'implémente (`implements`) ;
+- la redéfinition de méthode avec `@Override` ;
+- le polymorphisme : l'appel sur l'interface lance la méthode de l'objet concret au moment de l'exécution ;
+- les flèches des diagrammes de classes UML (implémentation, association et dépendance).
+
+---
+
+## Sources
 
 ### Ouvrages de référence conseillés dans le TD5 (§ 2.3)
 * Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides — *Design Patterns, Catalogue des modèles de conception réutilisables* (GoF).
@@ -129,3 +156,7 @@ On a donc 3 familles et 2 produits par famille, ce qui couvre ce que demande le 
   * [Oracle Java Tutorials — Defining an Interface](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
   * [Oracle Java Tutorials — Overriding and Hiding Methods (`@Override`)](https://docs.oracle.com/javase/tutorial/java/IandI/override.html)
   * [Oracle Java Tutorials — Polymorphism](https://docs.oracle.com/javase/tutorial/java/IandI/polymorphism.html)
+
+### Mise en forme du wiki
+* [Markdown Guide — Basic Syntax](https://www.markdownguide.org/basic-syntax/) : la syntaxe Markdown de base qu'on a utilisée pour écrire ce wiki
+* [Mermaid — Class diagrams](https://mermaid.js.org/syntax/classDiagram.html) : pour le schéma UML de la partie 3
