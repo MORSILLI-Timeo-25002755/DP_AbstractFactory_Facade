@@ -198,6 +198,9 @@ Le Design Pattern de la Façade est très utile lorsqu'un client doit manipuler 
 - **Regrouper un processus en plusieurs étapes**
 - **Isoler du code ancien** : une façade peut permettre de cacher du code ancien avec une interface propre au-dessus de code difficile à modifier.
 
+## Utilisation de l'IA
+L'IA a seulement été utilisé pour intégrer le schéma de l'exemple dans le markdown.
+
 ## Sources
 
 - https://refactoring.guru/fr/design-patterns/facade
