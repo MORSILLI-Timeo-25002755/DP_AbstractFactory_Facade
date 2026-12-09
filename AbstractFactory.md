@@ -64,6 +64,15 @@ classDiagram
 
 ElementB fonctionne exactement comme ElementA, on ne l'a pas dessiné pour garder le schéma lisible.
 
+### Comment on lit ce schéma
+- `AbstractFactory` est une interface : elle dit juste quelles méthodes de création existent (`creerElementA()`, `creerElementB()`), mais pas comment elles marchent.
+- `FabriqueCas1` et `FabriqueCas2` implémentent cette interface (flèche en pointillés avec un triangle au bout). Il y a une fabrique par condition de départ, par exemple une pour Windows et une pour Mac.
+- `ElementA` est aussi une interface, et `ElementACas1` et `ElementACas2` en sont les versions concrètes.
+- La flèche « instancie » montre que chaque fabrique crée seulement les éléments de sa famille : `FabriqueCas1` ne fabrique que des `ElementACas1`, jamais des `ElementACas2`.
+- Le `Client` n'est relié qu'aux interfaces (flèches pleines). Il ne connaît jamais les classes concrètes, et c'est justement ça l'intérêt du pattern : on peut changer de famille sans toucher au client.
+
+Dans notre exemple Java (partie 4), `AbstractFactory` c'est `IOsFactory`, `FabriqueCas1` et `FabriqueCas2` ce sont `WOsFactory`, `MOsFactory` et `LOsFactory`, `ElementA` c'est `IWindow` (et `ElementB` c'est `IButton`), et le `Client` c'est `Main`.
+
 ---
 
 ## 4. Notre exemple en Java
