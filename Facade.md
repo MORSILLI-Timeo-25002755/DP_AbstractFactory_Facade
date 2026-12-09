@@ -82,7 +82,7 @@ classDiagram
 | **Autre Façade** | Une Façade peut faire appel à une autre Façade pour éviter qu'elle ne devienne trop complexe. Elle peut aussi directement être appelée par le client. |
 | **Sous-Système** | Il est composé d'une multitude d'objets liés entre eux, ayant chacun leurs spécificités. Les classes du sous-système ne connaissent pas l'existence des interfaces, elles ne font qu'opérer et interagir à l'intérieur de leur propre système. |
 
-## Exemple en Java (Timéo)
+## Exemple en Java
 
 Nous allons prendre l'exemple d'allumer un ordinateur. Il faut donc allumer l'alimentation, démarrer le processeur et faire charger l'OS (système d'exploitation). Au lieu de demander au client de faire toutes ces actions nous allons utiliser une façade comme ci-dessous.
 
