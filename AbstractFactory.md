@@ -170,5 +170,6 @@ On a utilisé l'IA pour ce wiki, voici comment on s'y est pris :
 1. **Première synthèse par IA** : à partir des notes qu'on avait prises pendant la séance aller, on a fait rédiger une première version du wiki entièrement par une IA (Google Antigravity, avec le modèle Gemini Neon). On lui a aussi demandé une partie Sources pour compléter ce qui manquait dans nos notes.
 2. **Reprise à la main** : on a ensuite repris cette synthèse. On a lu les documents proposés par l'IA (Refactoring.Guru, Wikipédia, les tutoriels Oracle) pour vérifier ce qu'elle avait écrit et surtout le comprendre.
 3. **Simplification** : on a réécrit avec nos mots ce qui était trop compliqué, enlevé le code générique pour parler de notre propre exemple, et complété les parties qui manquaient (famille d'objets, cas d'utilisation, avantages et inconvénients).
+4. **Diagramme UML** : le diagramme de la partie 3 a été généré par l'IA et on l'a gardé tel quel (on l'a seulement allégé). Pour montrer qu'on l'avait bien compris, on a ajouté en dessous une explication écrite avec nos mots.
 
 On peut voir ces étapes dans l'historique Git du projet.
