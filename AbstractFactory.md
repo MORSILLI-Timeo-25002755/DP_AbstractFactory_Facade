@@ -35,21 +35,8 @@ Supposons qu'une application affiche des composants graphiques selon une conditi
 
 ```mermaid
 classDiagram
-    direction TB
-    class Client {
-        -AbstractFactory fabrique
-        +executer()
-    }
     class AbstractFactory {
         <<interface>>
-        +creerElementA() ElementA
-        +creerElementB() ElementB
-    }
-    class FabriqueCas1 {
-        +creerElementA() ElementA
-        +creerElementB() ElementB
-    }
-    class FabriqueCas2 {
         +creerElementA() ElementA
         +creerElementB() ElementB
     }
@@ -57,88 +44,44 @@ classDiagram
         <<interface>>
         +action()
     }
-    class ElementACas1 {
-        +action()
-    }
-    class ElementACas2 {
-        +action()
-    }
 
-    Client --> AbstractFactory : utilise uniquement l'interface
-    Client --> ElementA : manipule
-    AbstractFactory <|.. FabriqueCas1 : implémente (@Override)
-    AbstractFactory <|.. FabriqueCas2 : implémente (@Override)
-    ElementA <|.. ElementACas1 : implémente (@Override)
-    ElementA <|.. ElementACas2 : implémente (@Override)
+    Client --> AbstractFactory
+    Client --> ElementA
+    AbstractFactory <|.. FabriqueCas1
+    AbstractFactory <|.. FabriqueCas2
+    ElementA <|.. ElementACas1
+    ElementA <|.. ElementACas2
     FabriqueCas1 ..> ElementACas1 : instancie
     FabriqueCas2 ..> ElementACas2 : instancie
 ```
 
+ElementB fonctionne exactement comme ElementA, on ne l'a pas dessiné pour garder le schéma lisible.
+
 ---
 
-## 4. Exemple minimal en Java (squelette générique)
+## 4. Notre exemple en Java
 
-> *Exemple illustrant l'articulation entre condition initiale, `interface`, `@Override` et polymorphisme. À remplacer ou enrichir avec votre propre cas concret pour le rendu final du TD5.*
+On a codé notre propre exemple dans le dossier [src/main/java/fr/timeoms](./src/main/java/fr/timeoms). Le thème : une interface graphique qui doit s'adapter au système d'exploitation (Windows, Mac ou Linux).
 
-```java
-// 1. Produit abstrait (Interface commune)
-public interface ElementA {
-    void action();
-}
+Ce que ça donne par rapport au schéma au-dessus :
 
-// 2. Produits concrets (Implémentations spécifiques via @Override)
-public class ElementACas1 implements ElementA {
-    @Override
-    public void action() {
-        System.out.println("Exécution de ElementA pour le Cas 1");
-    }
-}
+- **Fabrique abstraite** : [IOsFactory](./src/main/java/fr/timeoms/Factory/IOsFactory.java), avec `createWindow()` et `createButton()`
+- **Fabriques concrètes** : `WOsFactory` (Windows), `MOsFactory` (Mac) et `LOsFactory` (Linux)
+- **Produits abstraits** : [IWindow](./src/main/java/fr/timeoms/Window/IWindow.java) et [IButton](./src/main/java/fr/timeoms/Button/IButton.java)
+- **Produits concrets** : `WWindow`, `MWindow`, `LWindow` et `WButton`, `MButton`, `LButton`
+- **Client** : [Main](./src/main/java/fr/timeoms/Main.java)
 
-public class ElementACas2 implements ElementA {
-    @Override
-    public void action() {
-        System.out.println("Exécution de ElementA pour le Cas 2");
-    }
-}
+Dans `Main`, on demande l'OS à l'utilisateur (W pour Windows, M pour Mac, n'importe quoi d'autre pour Linux). Le `switch` est le seul endroit du programme où on teste l'OS. Après, on appelle juste `factory.createWindow()` et `factory.createButton()` sans savoir quelle fabrique a été choisie, c'est le polymorphisme qui s'occupe du reste.
 
-// 3. Fabrique abstraite : déclare l'ensemble des méthodes de création
-public interface AbstractFactory {
-    ElementA creerElementA();
-}
+On a donc 3 familles et 2 produits par famille, ce qui couvre ce que demande le TD.
 
-// 4. Fabriques concrètes : une classe par condition
-public class FabriqueCas1 implements AbstractFactory {
-    @Override
-    public ElementA creerElementA() {
-        return new ElementACas1();
-    }
-}
+### Ce qui manque encore dans notre exemple
 
-public class FabriqueCas2 implements AbstractFactory {
-    @Override
-    public ElementA creerElementA() {
-        return new ElementACas2();
-    }
-}
-
-// 5. Client : la condition prédéfinie n'est évaluée qu'une seule fois
-public class Main {
-    public static void main(String[] args) {
-        AbstractFactory fabrique;
-        boolean conditionPredefinie = true;
-
-        if (conditionPredefinie) {
-            fabrique = new FabriqueCas1();
-        } else {
-            fabrique = new FabriqueCas2();
-        }
-
-        // Polymorphisme : la suite du programme ignore la classe concrète choisie
-        ElementA element = fabrique.creerElementA();
-        element.action();
-    }
-}
-```
+- La fenêtre et le bouton sont créés chacun de leur côté et ne travaillent pas ensemble. On ne voit donc pas vraiment pourquoi ils doivent être de la même famille. Une méthode comme `window.addButton(button)` le montrerait mieux.
+- Le choix de la fabrique et son utilisation sont mélangés dans `Main`. Ce serait plus propre d'avoir une classe `Application` qui reçoit la fabrique dans son constructeur, comme dans l'exemple Java de Refactoring.Guru.
+- Si on tape une mauvaise lettre, on tombe sur Linux sans aucun message (cas `default` du `switch`).
+- On n'a pas encore testé dans le code l'ajout d'un 3e produit (voir la partie 6).
+- `Main` utilise `static void main()` sans paramètre, il faut donc Java 25 pour le lancer (c'est la version mise dans le `pom.xml`).
 
 ---
 
